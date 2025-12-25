@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historique des Commandes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .page-title span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            color: #8892b0;
+            font-size: 1.1rem;
+        }
+
+        .orders-grid {
+            display: grid;
+            gap: 25px;
+        }
+
+        .order-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-id {
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .order-status {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .order-body {
+            padding: 25px;
+        }
+
+        .client-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .client-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 700;
+        }
+
+        .client-details h3 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .client-details p {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .products-section h4 {
+            color: #8892b0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .products-table th {
+            text-align: left;
+            color: #8892b0;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .products-table td {
+            padding: 15px;
+            color: #ffffff;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .product-name {
+            font-weight: 600;
+        }
+
+        .product-description {
+            color: #8892b0;
+            font-size: 0.85rem;
+            margin-top: 3px;
+        }
+
+        .quantity-badge {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .price {
+            color: #38ef7d;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .order-footer {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .order-total {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .order-total span {
+            color: #38ef7d;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: transparent;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #667eea;
+        }
+
+        .back-button:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            fill: #8892b0;
+            margin-bottom: 25px;
+        }
+
+        .empty-state h2 {
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #8892b0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Historique des <span>Commandes</span></h1>
+            <p class="page-subtitle">Consultez toutes vos commandes passées</p>
+        </div>
+
+        <!-- Empty state when no orders -->
+        <div class="empty-state" th:if="${#lists.isEmpty(commandes)}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path
+                    d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z" />
+            </svg>
+            <h2>Aucune commande</h2>
+            <p>Vous n'avez pas encore passé de commande.</p>
+        </div>
+
+        <!-- Orders list -->
+        <div class="orders-grid" th:unless="${#lists.isEmpty(commandes)}">
+            <div class="order-card" th:each="commande, iterStat : ${commandes}"
+                th:style="'animation-delay: ' + ${iterStat.index * 0.1} + 's'">
+
+                <div class="order-header">
+                    <span class="order-id">Commande #<span th:text="${commande.id}">1</span></span>
+                    <span class="order-status">Confirmée</span>
+                </div>
+
+                <div class="order-body">
+                    <div class="client-info">
+                        <div class="client-avatar"
+                            th:text="${commande.client != null ? #strings.substring(commande.client.nom, 0, 1) : 'C'}">C
+                        </div>
+                        <div class="client-details">
+                            <h3 th:text="${commande.client != null ? commande.client.nom : 'Client'}">Nom du client</h3>
+                            <p th:text="${commande.client != null ? commande.client.email : 'email@example.com'}">Email
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="products-section">
+                        <h4>Produits commandés</h4>
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Quantité</th>
+                                    <th>Prix unitaire</th>
+                                    <th>Sous-total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="ligne : ${commande.ligneCommande}">
+                                    <td>
+                                        <div class="product-name"
+                                            th:text="${ligne.produit != null ? ligne.produit.nom : 'Produit'}">Nom du
+                                            produit</div>
+                                        <div class="product-description"
+                                            th:text="${ligne.produit != null ? ligne.produit.description : ''}">
+                                            Description</div>
+                                    </td>
+                                    <td>
+                                        <span class="quantity-badge" th:text="${ligne.quantite}">1</span>
+                                    </td>
+                                    <td class="price"
+                                        th:text="${ligne.produit != null ? ligne.produit.prix + ' DH' : '0 DH'}">0 DH
+                                    </td>
+                                    <td class="price"
+                                        th:text="${ligne.produit != null ? (ligne.produit.prix * ligne.quantite) + ' DH' : '0 DH'}">
+                                        0 DH</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="order-footer">
+                    <div class="order-total">
+                        Total:
+                        <span th:with="total=${#aggregates.sum(commande.ligneCommande.![produit.prix * quantite])}"
+                            th:text="${total != null ? total + ' DH' : '0 DH'}">0 DH</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="/" class="back-button">← Retour à l'accueil</a>
+        </div>
+    </div>
+</body>
+
+</html>
